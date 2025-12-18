@@ -46,7 +46,7 @@ export class Auth implements OnInit{
   }
 
   salvarUsuarios(Lista: Usuario[]) : void{
-    localStorage.setItem('usuario', JSON.stringify(Lista))
+    localStorage.setItem('usuarios', JSON.stringify(Lista))
   }
 
   onSubmit(): void{
@@ -56,5 +56,31 @@ export class Auth implements OnInit{
 
     const {name, email, password} = this.form.value;
     const usuarios = this.getUsuarios();
+
+    if (this.isLoginMode){
+      const usuario = usuarios.find(u => u.email === email &&  u.password === password);
+      if(usuario){
+        console.log('Login bem sucedido!',usuario)
+        localStorage.setItem('Usuário Logado', JSON.stringify(usuario));
+        this.router.navigate(['/home']);
+
+      }else{
+        alert('Email ou senha inválidos!')
+      }
+    }else{
+      const usuarioJaExiste = usuarios.some(u => u.email === email)
+
+      if (usuarioJaExiste){
+        alert('Este email ja está cadastrado!');
+        return;
+      }
+
+      const novoUsuario : Usuario = {name, email, password};
+      usuarios.push(novoUsuario);
+      this.salvarUsuarios(usuarios);
+      alert('Cadastro criado com sucesso!')
+      this.toggleMode();
+      this.form.reset
+    }
   }
 }
